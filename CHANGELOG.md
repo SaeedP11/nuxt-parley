@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Support `cancelSending`, active presentations, whiteboard full window mode, and re-export `ThemeMode`.
+- Enhanced composable bindings for call presentations (`activePresentations`, `presenters`, `whiteboardPresenters`) and screen share state (`isScreenShareStarting`).
+
+### Changed
+
+- Bump `vue-parley` dependency to ^5.7.5.
 
 ## [1.11.4] - 2026-11-23
 

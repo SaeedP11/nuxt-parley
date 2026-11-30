@@ -169,7 +169,14 @@ export default defineNuxtConfig({
 The module re-exports vue-parley's types:
 
 ```ts
-import type { ChatHandlers, Contact, Message } from 'nuxt-parley'
+import type {
+  ChatHandlers,
+  Contact,
+  Message,
+  ThemeMode,
+  WhiteboardShape,
+  WhiteboardTool,
+} from 'nuxt-parley'
 ```
 
 ## Development
