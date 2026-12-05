@@ -91,17 +91,18 @@ To install the chat yourself instead, set `parley: { config: false }` and call `
 vue-parley ships an in-memory backend for demos and playgrounds. Install `vue-parley` next to this module to import it:
 
 ```ts
-import { createBroadcastCallHandlers, createFakeBackend, demoData } from 'vue-parley/fakes'
+import { createFakeBackend, createLiveKitCallHandlers, demoData } from 'vue-parley/fakes'
 
 export default defineParleyConfig(() => {
-  const backend = createFakeBackend(demoData('me'), { latency: 300 })
+  const userId = new URLSearchParams(location.search).get('user') ?? 'me'
+  const backend = createFakeBackend(demoData(userId), { latency: 300 })
   return {
     chat: backend.chat,
     messages: backend.messages,
     media: backend.media,
     profile: backend.profile,
-    call: createBroadcastCallHandlers(),
-    user: { id: 'me', name: 'Me' },
+    call: createLiveKitCallHandlers({ identity: userId }),
+    user: { id: userId, name: userId },
   }
 })
 ```
@@ -129,12 +130,11 @@ With `primitives: true`, `BIcon` (a Phosphor icon by name), `BEmojiPicker` and `
 | Name | What it is |
 | --- | --- |
 | `useParley()`, `useParleyChat()` | High-level composable for the active conversation, contact, messages, drafts, unread totals, sending messages, cancel sending, message retries, upload/compression progress, and chat actions. |
-| `useParleyCall()` | High-level composable for voice and video calls: reactive session, duration, controls (audio, video, flashlight, screen share, whiteboard share, camera flip), device availability (camera/microphone), participants, parallel presentations (`activePresentations`, `presenters`, `whiteboardPresenters`), dedicated member media, and signaling observation. |
+| `useParleyCall()` | High-level composable for LiveKit voice and video calls: reactive room & connection state (`room`, `isConnected`, `isReconnecting`, `isE2EEEnabled`, `activeSpeakers`), duration, controls (audio, video, flashlight, screen share, whiteboard share, camera flip), device availability, participants, parallel presentations (`activePresentations`, `presenters`, `whiteboardPresenters`), data channels, text/byte streams, RPC, participant metadata/attributes, and ongoing-call observation. |
 | `useParleyWhiteboard()` | Composable for controlling whiteboard dialog visibility, full-window toggle, and syncing stream sharing with an active call session. |
 | `useParleyMedia()` | Composable for downloading, caching, and retrieving media blobs, file sizes, and albums. |
 | `formatDuration(seconds)` | Formats duration in seconds to `mm:ss` or `hh:mm:ss`. |
 | `formatBytes(bytes)` | Formats byte numbers to human-readable `Bytes`, `KB`, `MB`, `GB`. |
-| `CallMessageType` | Signalling message types enum (`Signal`, `Join`, `TrackType`, `Call`, `Hangup`, `Presence`). |
 | `useChatStore`, `useMessagesStore`, `useMediaStore`, `useProfileStore`, `useCallStore` | vue-parley's Pinia stores. Usable anywhere, including plugins and middleware. |
 | `provideCallHandlers(handlers)` | Supplies call handlers from inside a component. |
 | `messageMedia(message)` | A message's photo and video album (`media`, or `imageUrl` as photos). Albums are sent with `media`: upload each item, and return it on the message. |

@@ -7,7 +7,6 @@ export {
   BIcon,
   BVirtualVerticalList,
   Call,
-  CallMessageType,
   CallPaintBoard,
   ChatBubble,
   ChatConversation,
