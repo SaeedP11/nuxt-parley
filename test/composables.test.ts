@@ -175,4 +175,43 @@ describe('composables', () => {
     parley.selectConversation('channel-1')
     expect(parley.activeConversationId.value).toBe('channel-1')
   })
+
+  it('useParleyCall tracks ongoing calls with observeCall and handles disconnected LiveKit transport guards', async () => {
+    const call = useParleyCall()
+
+    call.setHandlers({
+      maxParticipants: 3,
+      getToken: async () => ({ url: 'ws://localhost:7880', token: 'jwt' }),
+    })
+
+    expect(call.ongoingCall('c1')).toBeNull()
+    call.observeCall('c1', { active: true, count: 2, video: false })
+    expect(call.ongoingCall('c1')).toEqual({
+      video: false,
+      count: 2,
+      max: 3,
+      full: false,
+    })
+
+    call.observeCall('c1', { active: true, count: 3, video: true })
+    expect(call.ongoingCall('c1')).toEqual({
+      video: true,
+      count: 3,
+      max: 3,
+      full: true,
+    })
+
+    call.observeCall('c1', { active: false })
+    expect(call.ongoingCall('c1')).toBeNull()
+
+    const unsubscribe = call.onData(() => {})
+    expect(typeof unsubscribe).toBe('function')
+    unsubscribe()
+
+    await expect(call.sendData('ping')).resolves.toBeUndefined()
+    await expect(call.sendText('hello')).resolves.toBeUndefined()
+    await expect(call.setMetadata('{"role":"user"}')).resolves.toBeUndefined()
+    await expect(call.setAttributes({ hand: 'up' })).resolves.toBeUndefined()
+    await expect(call.performRpc('peer-1', 'echo', 'hi')).rejects.toThrow('[nuxt-parley] performRpc() requires an active call session')
+  })
 })
