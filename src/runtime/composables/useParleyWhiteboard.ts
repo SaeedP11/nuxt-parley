@@ -7,6 +7,7 @@ import { useCallStore } from '../parley'
 export function useParleyWhiteboard() {
   const callStore = useCallStore()
   const isOpen = ref(false)
+  const isFullWindow = ref(false)
 
   const isSharing = computed(() => callStore.session?.media.isWhiteboardSharing.value ?? false)
 
@@ -16,10 +17,22 @@ export function useParleyWhiteboard() {
 
   const close = () => {
     isOpen.value = false
+    callStore.session?.stopWhiteboardShare()
   }
 
   const toggle = () => {
     isOpen.value = !isOpen.value
+    if (!isOpen.value) {
+      callStore.session?.stopWhiteboardShare()
+    }
+  }
+
+  const setFullWindow = (val: boolean) => {
+    isFullWindow.value = val
+  }
+
+  const toggleFullWindow = () => {
+    isFullWindow.value = !isFullWindow.value
   }
 
   const startShare = async (stream: MediaStream) => {
@@ -35,10 +48,13 @@ export function useParleyWhiteboard() {
 
   return {
     isOpen,
+    isFullWindow,
     isSharing,
     open,
     close,
     toggle,
+    setFullWindow,
+    toggleFullWindow,
     startShare,
     stopShare,
     onStreamStart,
