@@ -1,6 +1,14 @@
 import type { ComputedRef } from 'vue'
 import { computed } from 'vue'
-import type { CallHandlers, CallMediaState, CallMessageSchema, CallPhase, ParticipantStatus } from 'vue-parley'
+import type {
+  CallDataMessage,
+  CallDataOptions,
+  CallHandlers,
+  CallMediaState,
+  CallPhase,
+  CallRpcHandler,
+  ParticipantStatus,
+} from 'vue-parley'
 import { useCallStore } from '../parley'
 import { formatDuration } from '../utils/format'
 
@@ -15,6 +23,10 @@ export interface ParleyCallParticipant {
   screen?: MediaStream
   whiteboard?: MediaStream
   status: ParticipantStatus
+  isSpeaking?: boolean
+  metadata?: string
+  attributes?: Readonly<Record<string, string>>
+  isEncrypted?: boolean
 }
 
 export interface ActivePresentation {
@@ -25,12 +37,21 @@ export interface ActivePresentation {
   isSelf: boolean
 }
 
+type CallSession = NonNullable<ReturnType<typeof useCallStore>['session']>
+type TextStreamHandler = Parameters<CallSession['registerTextStreamHandler']>[1]
+type ByteStreamHandler = Parameters<CallSession['registerByteStreamHandler']>[1]
+
 export interface UseParleyCallReturn {
   callStore: ReturnType<typeof useCallStore>
   session: ComputedRef<ReturnType<typeof useCallStore>['session']>
+  room: ComputedRef<CallSession['room']['value'] | null>
   isActive: ComputedRef<boolean>
   isMinimized: ComputedRef<boolean>
   isVideoCall: ComputedRef<boolean>
+  isConnected: ComputedRef<boolean>
+  isReconnecting: ComputedRef<boolean>
+  isE2EEEnabled: ComputedRef<boolean>
+  activeSpeakers: ComputedRef<string[]>
   channelId: ComputedRef<string | null>
   elapsedTime: ComputedRef<number>
   formattedDuration: ComputedRef<string>
@@ -78,7 +99,7 @@ export interface UseParleyCallReturn {
   retryPeer: (id: string) => void
   startWhiteboardShare: (stream: MediaStream) => Promise<void>
   stopWhiteboardShare: () => void
-  observeCall: (message: CallMessageSchema, channel?: string) => void
+  observeCall: (channel: string, state: { active: boolean, count?: number, video?: boolean }) => void
   ongoingCall: (channel: string | null | undefined) => {
     video: boolean
     count: number
@@ -86,6 +107,18 @@ export interface UseParleyCallReturn {
     full: boolean
   } | null
   setHandlers: (handlers: CallHandlers) => void
+  // LiveKit transport
+  sendData: (payload: Uint8Array | string, options?: CallDataOptions) => Promise<void>
+  onData: (handler: (msg: CallDataMessage) => void) => () => void
+  sendText: (text: string, topic?: string) => Promise<void>
+  sendFile: (file: File, topic?: string) => Promise<void>
+  registerTextStreamHandler: (topic: string, handler: TextStreamHandler) => void
+  registerByteStreamHandler: (topic: string, handler: ByteStreamHandler) => void
+  performRpc: (destinationIdentity: string, method: string, payload: string, responseTimeout?: number) => Promise<string>
+  registerRpcMethod: (method: string, handler: CallRpcHandler) => void
+  unregisterRpcMethod: (method: string) => void
+  setMetadata: (metadata: string) => Promise<void>
+  setAttributes: (attributes: Record<string, string>) => Promise<void>
 }
 
 /**
@@ -96,9 +129,14 @@ export function useParleyCall(): UseParleyCallReturn {
   const callStore = useCallStore()
 
   const session = computed(() => callStore.session)
+  const room = computed(() => session.value?.room.value ?? null)
   const isActive = computed(() => callStore.isActive)
   const isMinimized = computed(() => callStore.isMinimized)
   const isVideoCall = computed(() => callStore.isVideoCall)
+  const isConnected = computed(() => session.value?.isConnected.value ?? false)
+  const isReconnecting = computed(() => session.value?.isReconnecting.value ?? false)
+  const isE2EEEnabled = computed(() => session.value?.isE2EEEnabled.value ?? false)
+  const activeSpeakers = computed(() => session.value?.activeSpeakers.value ?? [])
   const channelId = computed(() => callStore.channelId)
   const elapsedTime = computed(() => callStore.elapsedTime)
   const canShareScreen = computed(() => callStore.canShareScreen)
@@ -193,8 +231,8 @@ export function useParleyCall(): UseParleyCallReturn {
     session.value?.stopWhiteboardShare()
   }
 
-  const observeCall = (message: CallMessageSchema, channel?: string) => {
-    callStore.observeCall(message, channel)
+  const observeCall = (channel: string, state: { active: boolean, count?: number, video?: boolean }) => {
+    callStore.observeCall(channel, state)
   }
 
   const ongoingCall = (channel: string | null | undefined) => {
@@ -205,12 +243,69 @@ export function useParleyCall(): UseParleyCallReturn {
     callStore.setHandlers(handlers)
   }
 
+  const sendData = async (payload: Uint8Array | string, options?: CallDataOptions) => {
+    await session.value?.sendData(payload, options)
+  }
+
+  const onData = (handler: (msg: CallDataMessage) => void) => {
+    return session.value?.onData(handler) ?? (() => {})
+  }
+
+  const sendText = async (text: string, topic?: string) => {
+    await session.value?.sendText(text, topic)
+  }
+
+  const sendFile = async (file: File, topic?: string) => {
+    await session.value?.sendFile(file, topic)
+  }
+
+  const registerTextStreamHandler = (topic: string, handler: TextStreamHandler) => {
+    session.value?.registerTextStreamHandler(topic, handler)
+  }
+
+  const registerByteStreamHandler = (topic: string, handler: ByteStreamHandler) => {
+    session.value?.registerByteStreamHandler(topic, handler)
+  }
+
+  const performRpc = async (
+    destinationIdentity: string,
+    method: string,
+    payload: string,
+    responseTimeout?: number,
+  ) => {
+    if (!session.value) {
+      throw new Error('[nuxt-parley] performRpc() requires an active call session')
+    }
+    return session.value.performRpc(destinationIdentity, method, payload, responseTimeout)
+  }
+
+  const registerRpcMethod = (method: string, handler: CallRpcHandler) => {
+    session.value?.registerRpcMethod(method, handler)
+  }
+
+  const unregisterRpcMethod = (method: string) => {
+    session.value?.unregisterRpcMethod(method)
+  }
+
+  const setMetadata = async (metadata: string) => {
+    await session.value?.setMetadata(metadata)
+  }
+
+  const setAttributes = async (attributes: Record<string, string>) => {
+    await session.value?.setAttributes(attributes)
+  }
+
   return {
     callStore,
     session,
+    room,
     isActive,
     isMinimized,
     isVideoCall,
+    isConnected,
+    isReconnecting,
+    isE2EEEnabled,
+    activeSpeakers,
     channelId,
     elapsedTime,
     formattedDuration,
@@ -261,5 +356,16 @@ export function useParleyCall(): UseParleyCallReturn {
     observeCall,
     ongoingCall,
     setHandlers,
+    sendData,
+    onData,
+    sendText,
+    sendFile,
+    registerTextStreamHandler,
+    registerByteStreamHandler,
+    performRpc,
+    registerRpcMethod,
+    unregisterRpcMethod,
+    setMetadata,
+    setAttributes,
   }
 }
