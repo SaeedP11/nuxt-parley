@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module'
+import { join } from 'node:path'
 import {
   addComponent,
   addImports,
@@ -180,9 +181,15 @@ export default defineNuxtModule<ModuleOptions>({
     const parley = resolve('./runtime/parley')
 
     if (options.css) {
-      // Resolved from here, not left as `vue-parley/style.css`: under pnpm the app itself cannot
-      // see vue-parley, only this module can.
-      nuxt.options.css.push(createRequire(import.meta.url).resolve('vue-parley/style.css'))
+      // Prefer the host app's resolution (e.g. direct dep or devzone link mount) so JS and CSS
+      // come from the exact same vue-parley copy; fall back to this module's sibling under pnpm.
+      let stylePath: string
+      try {
+        stylePath = createRequire(join(nuxt.options.rootDir, 'package.json')).resolve('vue-parley/style.css')
+      } catch {
+        stylePath = createRequire(import.meta.url).resolve('vue-parley/style.css')
+      }
+      nuxt.options.css.push(stylePath)
     }
 
     // Client-only: the chat needs IndexedDB, WebRTC and the camera, and its handlers are only
