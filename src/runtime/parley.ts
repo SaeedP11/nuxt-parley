@@ -24,6 +24,7 @@ export {
   useMediaStore,
   useMessagesStore,
   useProfileStore,
+  VideoPlayer,
   Whiteboard,
   WhiteboardDialog,
   WhiteboardRgbPicker,

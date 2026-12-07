@@ -133,6 +133,8 @@ const COMPONENTS: Record<string, string> = {
   ChatWhiteboardRgbPicker: 'WhiteboardRgbPicker',
   CallPaintBoard: 'CallPaintBoard',
   ChatCallPaintBoard: 'CallPaintBoard',
+  VideoPlayer: 'VideoPlayer',
+  ParleyVideoPlayer: 'VideoPlayer',
 }
 
 const PRIMITIVES = ['BEmojiPicker', 'BIcon', 'BVirtualVerticalList']
