@@ -24,8 +24,8 @@ importers:
         specifier: ^11.4.5
         version: 11.4.12(vue@3.5.43(typescript@5.9.3))
       vue-parley:
-        specifier: ^6.0.1
-        version: 6.0.1(@types/dom-mediacapture-record@1.0.22)(@vueuse/core@14.4.0(vue@3.5.43(typescript@5.9.3)))(pinia@4.0.3(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(primevue@4.5.5(vue@3.5.43(typescript@5.9.3)))(vue-i18n@11.4.12(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
+        specifier: ^6.0.3
+        version: 6.0.3(@types/dom-mediacapture-record@1.0.22)(@vueuse/core@14.4.0(vue@3.5.43(typescript@5.9.3)))(pinia@4.0.3(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(primevue@4.5.5(vue@3.5.43(typescript@5.9.3)))(vue-i18n@11.4.12(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
     devDependencies:
       '@nuxt/devtools':
         specifier: ^3.4.2
@@ -5207,8 +5207,8 @@ packages:
       konva: '>7'
       vue: ^3
 
-  vue-parley@6.0.1:
-    resolution: {integrity: sha512-rOlbIk+OM/ag3qvWmQKzAdpPO1zciPiV1XrmMzZKQ8EuPkD4Siml9hbtMkVcBjy0+8i6wFbw3qtDpBfFGRIvUA==}
+  vue-parley@6.0.3:
+    resolution: {integrity: sha512-71oLSisBMuQSRugch9KRFsjsVZ78SsjHQxUOLAzAnY9clRuU8mzz9w4znvcOgq1gpOpOMdIEjaEfaa1oW0O0QA==}
     peerDependencies:
       '@vueuse/core': ^11.0.0 || ^12.0.0 || ^13.0.0 || ^14.0.0
       pinia: ^2.2.0 || ^3.0.0 || ^4.0.0
@@ -10953,7 +10953,7 @@ snapshots:
       konva: 10.9.1
       vue: 3.5.43(typescript@5.9.3)
 
-  vue-parley@6.0.1(@types/dom-mediacapture-record@1.0.22)(@vueuse/core@14.4.0(vue@3.5.43(typescript@5.9.3)))(pinia@4.0.3(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(primevue@4.5.5(vue@3.5.43(typescript@5.9.3)))(vue-i18n@11.4.12(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3)):
+  vue-parley@6.0.3(@types/dom-mediacapture-record@1.0.22)(@vueuse/core@14.4.0(vue@3.5.43(typescript@5.9.3)))(pinia@4.0.3(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(primevue@4.5.5(vue@3.5.43(typescript@5.9.3)))(vue-i18n@11.4.12(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3)):
     dependencies:
       '@iconify/vue': 5.0.3(vue@3.5.43(typescript@5.9.3))
       '@tanstack/vue-virtual': 3.13.39(vue@3.5.43(typescript@5.9.3))
